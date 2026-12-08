@@ -23,4 +23,4 @@ Live: http://3.26.226.123:5007 (port 5007, service digital-forensics). Stack: Fl
 
 ## Data to preserve
 - Existing SQLite DB (`forensics.db`) and all seeded rows. Migrate with ALTER TABLE / new tables; never wipe. Seed additions must be idempotent.
-- Existing demo logins must keep working (admin admin@forensics.local / admin123; investigators/analysts ayesha@, bilal@, hira@, danish@student.uol.edu.pk / student123).
+- Existing demo accounts must keep working.

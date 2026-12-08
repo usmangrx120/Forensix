@@ -44,16 +44,14 @@ digital-forensics/
 
 ## Roles (backend-enforced — not just hidden buttons)
 
-| Role | Email | Password | Can do |
-| --- | --- | --- | --- |
-| **Super Admin** | `super@forensics.local` | `super123` | Everything, incl. changing other Super Admins |
-| **Admin** | `admin@forensics.local` | `admin123` | Admin panel, roles, audit log, system config, custody corrections |
-| **Lead Investigator** | `lead@student.uol.edu.pk` | `student123` | Cases, assignment, status workflow, deletes |
-| **Investigator** | `ayesha@student.uol.edu.pk` | `student123` | Cases, evidence, custody, analysis requests |
-| **Investigator** | `bilal@student.uol.edu.pk` | `student123` | Same as above |
-| **Investigator** | `danish@student.uol.edu.pk` | `student123` | Same as above |
-| **Forensic Analyst** | `hira@student.uol.edu.pk` | `student123` | Lab queue, analysis results, modules, evidence |
-| **Student / Trainee** | `trainee@student.uol.edu.pk` | `student123` | Read-only browsing + case notes |
+| Role | Can do |
+| --- | --- |
+| **Super Admin** | Everything, incl. changing other Super Admins |
+| **Admin** | Admin panel, roles, audit log, system config, custody corrections |
+| **Lead Investigator** | Cases, assignment, status workflow, deletes |
+| **Investigator** | Cases, evidence, custody, analysis requests |
+| **Forensic Analyst** | Lab queue, analysis results, modules, evidence |
+| **Student / Trainee** | Read-only browsing + case notes |
 
 Every route checks the role on the server — opening a forbidden URL directly
 returns 403. Students cannot create or edit records; only leads/admins can
