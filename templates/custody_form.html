@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{% if entry %}Correct Custody Entry{% else %}Add Custody Entry — {{ item.evidence_id }}{% endif %} — FORENSIX{% endblock %}
+{% block content %}
+<h1>{% if entry %}Correct custody entry{% else %}Add custody entry — {{ item.evidence_id }}{% endif %}</h1>
+<p class="hint">Every handover of an evidence item must be logged here, with who handled it, when, and why.</p>
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Handler<input type="text" name="handler" value="{{ entry.handler if entry else (user.name if user else '') }}" required></label>
+  <label>Action<select name="action">{% for a in custody_actions %}<option value="{{ a }}" {% if entry and entry.action == a %}selected{% endif %}>{{ a.replace('-',' ') | title }}</option>{% endfor %}</select></label>
+  {% if not entry %}<label>Purpose of this handover<input type="text" name="purpose" placeholder="e.g. Transfer to mobile lab for extraction"></label>{% endif %}
+  <label>Note<textarea name="note" rows="3">{{ entry.note if entry else '' }}</textarea></label>
+  <button class="btn" type="submit">{% if entry %}Save correction{% else %}Add entry{% endif %}</button>
+  <a class="btn btn-outline" href="{{ url_for('evidence_detail', evidence_id=item.id) }}">Cancel</a>
+</form>
+{% endblock %}

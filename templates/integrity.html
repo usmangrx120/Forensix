@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Integrity Checks — FORENSIX{% endblock %}
+{% block content %}
+<h1>Evidence integrity checks</h1>
+<p class="muted">Scheduled-style integrity view: the latest hash verification for every evidence item. Use “Verify” on an evidence page to recompute its hashes and record a fresh match / mismatch.</p>
+<div class="stats-grid">
+  <div class="stat"><strong>{{ summary.total }}</strong><span>Evidence items</span></div>
+  <div class="stat"><strong>{{ summary.checked }}</strong><span>Ever verified</span></div>
+  <div class="stat"><strong>{{ summary.match }}</strong><span>Last check: match</span></div>
+  <div class="stat"><strong>{{ summary.mismatch }}</strong><span>Last check: mismatch</span></div>
+</div>
+{% if items %}
+<div class="table-wrap"><table><tr><th>Evidence</th><th>Case</th><th>Last result</th><th>Last checked</th><th></th></tr>
+{% for i in items %}<tr>
+  <td><a href="{{ url_for('evidence_detail', evidence_id=i.id) }}">{{ i.evidence_id }}</a></td>
+  <td>{{ i.case_number }}</td>
+  <td>{% if i.last_result %}<span class="badge {{ i.last_result }}">{{ i.last_result }}</span>{% else %}<span class="muted">never checked</span>{% endif %}</td>
+  <td>{{ i.last_checked or '—' }}</td>
+  <td><a href="{{ url_for('evidence_detail', evidence_id=i.id) }}">Verify →</a></td>
+</tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No evidence yet.</div>{% endif %}
+{% endblock %}

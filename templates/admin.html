@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Admin — FORENSIX{% endblock %}
+{% block content %}
+<h1>Admin panel</h1>
+<div class="stats-grid">
+  <div class="stat"><strong>{{ totals.total_cases }}</strong><span>Cases</span></div>
+  <div class="stat"><strong>{{ totals.total_evidence }}</strong><span>Evidence</span></div>
+  <div class="stat"><strong>{{ totals.custody_entries }}</strong><span>Custody entries</span></div>
+  <div class="stat"><strong>{{ totals.total_analysis }}</strong><span>Analysis requests</span></div>
+  <div class="stat"><strong>{{ totals.total_users }}</strong><span>Users</span></div>
+</div>
+
+<div class="panel"><h2>Users &amp; roles</h2>
+  <div class="table-wrap"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Change role</th><th></th></tr>
+  {% for u in users %}<tr>
+    <td>{{ u.name }}</td><td>{{ u.email }}</td>
+    <td><span class="badge role-{{ u.role }}">{{ u.role }}</span></td>
+    <td><form method="post" action="{{ url_for('admin_user_role', user_id=u.id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <select name="role">{% for r in roles %}<option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+      <button class="btn btn-small" type="submit">Set role</button>
+    </form></td>
+    <td>{% if u.id != user.id and u.role != 'super-admin' %}
+      <form method="post" action="{{ url_for('admin_user_delete', user_id=u.id) }}" class="inline-form" onsubmit="return confirm('Delete user {{ u.name }}?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-small btn-danger" type="submit">Delete</button>
+      </form>{% endif %}</td>
+  </tr>{% endfor %}</table></div>
+  <p class="hint">Roles: super-admin · admin · lead-investigator · investigator · forensic-analyst · student. Only a Super Admin can change another Super Admin; the Super Admin account cannot be deleted.</p>
+  <p><a class="btn btn-outline" href="{{ url_for('audit_log_view') }}">View audit log</a>
+  <a class="btn btn-outline" href="{{ url_for('system_config') }}">System configuration</a></p>
+</div>
+
+<div class="panel"><h2>All cases</h2>
+  <div class="table-wrap"><table><tr><th>Case</th><th>Title</th><th>Status</th><th>Evidence</th><th></th></tr>
+  {% for c in cases %}<tr><td>{{ c.case_number }}</td><td>{{ c.title }}</td><td><span class="badge {{ c.status }}">{{ c.status }}</span></td><td>{{ c.evidence_count }}</td><td><a href="{{ url_for('case_detail', case_id=c.id) }}">Open</a> · <a href="{{ url_for('case_edit', case_id=c.id) }}">Edit</a></td></tr>{% endfor %}</table></div>
+</div>
+
+<div class="panel"><h2>All evidence</h2>
+  <div class="table-wrap"><table><tr><th>ID</th><th>Case</th><th>Type</th><th>Status</th><th></th></tr>
+  {% for e in evidence %}<tr><td>{{ e.evidence_id }}</td><td>{{ e.case_number }}</td><td>{{ e.type }}</td><td><span class="badge {{ e.status }}">{{ e.status }}</span></td><td><a href="{{ url_for('evidence_detail', evidence_id=e.id) }}">Open</a></td></tr>{% endfor %}</table></div>
+</div>
+
+<div class="panel"><h2>All analysis requests</h2>
+  <div class="table-wrap"><table><tr><th>Case</th><th>Type</th><th>Status</th><th></th></tr>
+  {% for a in analyses %}<tr><td>{{ a.case_number }}</td><td>{{ a.analysis_type }}</td><td><span class="badge {{ a.status }}">{{ a.status }}</span></td><td><a href="{{ url_for('analysis_detail', analysis_id=a.id) }}">Open</a></td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

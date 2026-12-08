@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Logs — {{ case.case_number }} — FORENSIX{% endblock %}
+{% block content %}
+<h1>Browser history &amp; log analysis — {{ case.case_number }}</h1>
+<p class="muted">{{ case.title }}</p>
+<form method="get" class="filters">
+  <label>Search<input type="text" name="q" value="{{ filters.q }}" placeholder="Event, details, source…"></label>
+  <label>Source<select name="source">
+    <option value="">All sources</option>
+    {% for s in sources %}<option value="{{ s.source }}" {% if filters.source == s.source %}selected{% endif %}>{{ s.source }}</option>{% endfor %}
+  </select></label>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<p class="muted">{{ total }} entr{{ 'ies' if total != 1 else 'y' }} · page {{ page }} of {{ pages }}</p>
+{% if logs %}
+<div class="table-wrap"><table><tr><th>Time</th><th>Source</th><th>Event</th><th>Details</th><th>Added by</th><th></th></tr>
+{% for l in logs %}<tr>
+  <td>{{ l.entry_time or '—' }}</td><td>{{ l.source }}</td><td><b>{{ l.event }}</b></td><td>{{ l.details or '' }}</td><td>{{ l.added_by or '—' }}</td>
+  <td>{% if user and user.role in ('super-admin','admin','lead-investigator') %}
+    <form method="post" action="{{ url_for('log_delete', entry_id=l.id) }}" class="inline-form" onsubmit="return confirm('Delete this log entry?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-danger" type="submit">Delete</button></form>{% endif %}</td>
+</tr>{% endfor %}</table></div>
+<div class="pagination">
+  {% if page > 1 %}<a href="{{ url_for('case_logs', case_id=case.id, q=filters.q, source=filters.source, page=page-1) }}">← Prev</a>{% endif %}
+  <span class="current">Page {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('case_logs', case_id=case.id, q=filters.q, source=filters.source, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% else %}<div class="empty">No log entries for this case yet.</div>{% endif %}
+
+{% if user and user.role in ('super-admin','admin','lead-investigator','investigator','forensic-analyst') %}
+<div class="panel"><h2>Add a log entry</h2>
+  <form method="post" action="{{ url_for('log_new', case_id=case.id) }}" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="row">
+      <label>Timestamp<input type="text" name="entry_time" placeholder="2026-11-24 03:05:00"></label>
+      <label>Source<input type="text" name="source" required placeholder="e.g. auth-log, browser-history, firewall"></label>
+    </div>
+    <label>Event<input type="text" name="event" required placeholder="e.g. login, page-view, download"></label>
+    <label>Details<textarea name="details" rows="3"></textarea></label>
+    <button class="btn" type="submit">Add log entry</button>
+  </form>
+</div>
+{% endif %}
+<p><a href="{{ url_for('case_detail', case_id=case.id) }}">← Back to case</a> · <a href="{{ url_for('case_timeline', case_id=case.id) }}">View timeline →</a></p>
+{% endblock %}

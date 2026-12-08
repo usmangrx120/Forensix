@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Forensic Lab — FORENSIX{% endblock %}
+{% block content %}
+<h1>Forensic lab management</h1>
+<p class="muted">Workstations, equipment and case bookings — so two teams never fight over one bench.</p>
+
+<div class="grid-2">
+  <div class="panel"><h2>Lab stations / benches</h2>
+    {% if stations %}
+    <table><tr><th>Station</th><th>Location</th><th>Status</th></tr>
+    {% for s in stations %}<tr><td>{{ s.name }}</td><td>{{ s.location or '—' }}</td><td><span class="badge {{ s.status }}">{{ s.status }}</span></td></tr>{% endfor %}</table>
+    {% else %}<p class="muted">No stations yet.</p>{% endif %}
+    {% if user and user.is_admin %}
+    <form method="post" action="{{ url_for('lab_station_new') }}" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="row">
+        <label>Station name<input type="text" name="name" required placeholder="Bench D — Disk Lab"></label>
+        <label>Location<input type="text" name="location" placeholder="Room 103"></label>
+      </div>
+      <button class="btn btn-secondary" type="submit">Add station</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="panel"><h2>Equipment</h2>
+    {% if equipment %}
+    <table><tr><th>Item</th><th>Category</th><th>Serial</th><th>Status</th></tr>
+    {% for e in equipment %}<tr><td>{{ e.name }}</td><td>{{ e.category or '—' }}</td><td>{{ e.serial or '—' }}</td><td><span class="badge {{ e.status }}">{{ e.status }}</span></td></tr>{% endfor %}</table>
+    {% else %}<p class="muted">No equipment yet.</p>{% endif %}
+    {% if user and user.is_admin %}
+    <form method="post" action="{{ url_for('lab_equipment_new') }}" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="row">
+        <label>Equipment name<input type="text" name="name" required></label>
+        <label>Category<input type="text" name="category" placeholder="Write blocker"></label>
+      </div>
+      <div class="row">
+        <label>Serial<input type="text" name="serial"></label>
+        <label>Station<select name="station_id"><option value="">— Unassigned —</option>{% for s in stations %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+      </div>
+      <button class="btn btn-secondary" type="submit">Add equipment</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel"><h2>Bookings</h2>
+  {% if bookings %}
+  <table><tr><th>Station</th><th>Case</th><th>Booked by</th><th>Start</th><th>End</th><th>Purpose</th><th></th></tr>
+  {% for b in bookings %}<tr>
+    <td>{{ b.station_name }}</td><td>{{ b.case_number }}</td><td>{{ b.booked_by }}</td>
+    <td>{{ b.start_time }}</td><td>{{ b.end_time or '—' }}</td><td>{{ b.purpose or '—' }}</td>
+    <td>{% if user and user.role in ('super-admin','admin','lead-investigator') and b.status == 'active' %}
+      <form method="post" action="{{ url_for('lab_booking_delete', booking_id=b.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-outline" type="submit">Cancel</button></form>{% endif %}</td>
+  </tr>{% endfor %}</table>
+  {% else %}<p class="muted">No bookings yet.</p>{% endif %}
+  {% if user and user.role in ('super-admin','admin','lead-investigator','investigator','forensic-analyst') %}
+  <form method="post" action="{{ url_for('lab_book') }}" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="row">
+      <label>Station<select name="station_id">{% for s in stations %}<option value="{{ s.id }}">{{ s.name }} ({{ s.status }})</option>{% endfor %}</select></label>
+      <label>Case<select name="case_id">{% for c in cases %}<option value="{{ c.id }}">{{ c.case_number }} — {{ c.title[:40] }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="row">
+      <label>Start time<input type="text" name="start_time" required placeholder="2026-12-08 09:00"></label>
+      <label>End time<input type="text" name="end_time" placeholder="2026-12-08 12:00"></label>
+    </div>
+    <label>Purpose<input type="text" name="purpose" placeholder="e.g. Disk imaging of EV-0004"></label>
+    <button class="btn" type="submit">Book station</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

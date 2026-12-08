@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}People — FORENSIX{% endblock %}
+{% block content %}
+<h1>People — suspects, victims, investigators</h1>
+<form method="get" class="filters">
+  <label>Search<input type="text" name="q" value="{{ filters.q }}" placeholder="Name, contact…"></label>
+  <label>Type<select name="type">
+    <option value="">All types</option>
+    {% for t in person_types %}<option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t | title }}</option>{% endfor %}
+  </select></label>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<p class="muted">{{ total }} peopl{{ 'e' if total != 1 else 'rson' }} · page {{ page }} of {{ pages }}</p>
+{% if people %}
+<div class="table-wrap"><table><tr><th>Name</th><th>Type</th><th>Contact</th><th>Linked cases</th><th></th></tr>
+{% for p in people %}<tr>
+  <td>{{ p.name }}</td><td><span class="badge type">{{ p.person_type }}</span></td><td>{{ p.contact or '—' }}</td>
+  <td>{% for c in p.cases %}{{ c.case_number }} ({{ c.role_in_case }}){% if not loop.last %}, {% endif %}{% endfor %}{% if not p.cases %}—{% endif %}</td>
+  <td><a href="{{ url_for('person_detail', person_id=p.id) }}">Open</a></td>
+</tr>{% endfor %}</table></div>
+<div class="pagination">
+  {% if page > 1 %}<a href="{{ url_for('people_list', q=filters.q, type=filters.type, page=page-1) }}">← Prev</a>{% endif %}
+  <span class="current">Page {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('people_list', q=filters.q, type=filters.type, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% else %}<div class="empty">No people recorded yet. Link one from a case page.</div>{% endif %}
+{% endblock %}

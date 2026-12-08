@@ -1,0 +1,9 @@
+<div class="card"><div class="card-body">
+  <span class="badge type">{{ case.type.replace('-', ' ') }}</span>
+  <span class="badge {{ case.status }}">{{ case.status.replace('-', ' ') }}</span>
+  {% if case.priority %}<span class="badge priority-{{ case.priority }}">{{ case.priority }}</span>{% endif %}
+  <h3><a href="{{ url_for('case_detail', case_id=case.id) }}">{{ case.case_number }} — {{ case.title }}</a></h3>
+  <p class="meta">Lead: {{ case.lead_investigator }} · Opened {{ case.opened_date }}</p>
+  <p class="meta">{{ case.evidence_count }} evidence item{{ 's' if case.evidence_count != 1 else '' }}</p>
+  <p>{{ case.description[:140] }}{% if case.description|length > 140 %}…{% endif %}</p>
+</div></div>

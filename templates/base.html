@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ user.theme if user and user.theme else 'dark' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FORENSIX — Digital Forensics Lab{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a href="{{ url_for('index') }}" style="text-decoration:none">
+      <div class="brand">
+        <div class="brand-mark">🔍</div>
+        <div><b>FORENSIX</b><span>Digital Forensics Lab</span></div>
+      </div>
+    </a>
+    <div class="side-label">Investigate</div>
+    <a class="side-link" href="{{ url_for('index') }}">▦ Dashboard</a>
+    <a class="side-link" href="{{ url_for('cases') }}">🗂 Cases</a>
+    <a class="side-link" href="{{ url_for('evidence_list') }}">💾 Evidence</a>
+    <a class="side-link" href="{{ url_for('analysis_list') }}">🧪 Lab Analysis</a>
+    <a class="side-link" href="{{ url_for('modules_list') }}">🧩 Forensics Modules</a>
+    <a class="side-link" href="{{ url_for('files_list') }}">📎 Files &amp; EXIF</a>
+    <a class="side-link" href="{{ url_for('people_list') }}">👥 People</a>
+    <a class="side-link" href="{{ url_for('labs') }}">🏢 Forensic Lab</a>
+    <div class="side-label">Assurance</div>
+    <a class="side-link" href="{{ url_for('integrity') }}">🛡 Integrity Checks</a>
+    <a class="side-link" href="{{ url_for('analytics') }}">📊 Analytics</a>
+    {% if user and user.is_admin %}
+    <a class="side-link" href="{{ url_for('audit_log_view') }}">📜 Audit Log</a>
+    <a class="side-link" href="{{ url_for('system_config') }}">⚙️ System Config</a>
+    <a class="side-link" href="{{ url_for('admin') }}">🛠 Admin</a>
+    {% endif %}
+    <div class="side-user">
+      {% if user %}
+        <div class="who">{{ user.name }}<small>{{ ROLE_LABELS.get(user.role, user.role) }}</small></div>
+        <a class="side-link" href="{{ url_for('notifications') }}">🔔 Notifications{% if unread_notifications %} <span class="notif-dot">{{ unread_notifications }}</span>{% endif %}</a>
+        <a class="side-link" href="{{ url_for('my_cases') }}">📁 My Cases</a>
+        <a class="side-link" href="{{ url_for('profile') }}">👤 Profile &amp; Settings</a>
+        <a class="side-link" href="{{ url_for('logout') }}">↩ Log out</a>
+      {% else %}
+        <a class="side-link" href="{{ url_for('login') }}">→ Log in</a>
+        <a class="side-link" href="{{ url_for('register') }}">✎ Sign up</a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <form class="searchbox" action="{{ url_for('search') }}" method="get">
+        <input type="search" name="q" placeholder="Search cases, evidence, people…" value="{{ request.args.get('q','') }}">
+        <button class="btn btn-small" type="submit">Search</button>
+      </form>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="theme-toggle" type="button" title="Toggle dark / light mode">◐ Theme</button>
+      {% if user %}
+      <a class="icon-btn" href="{{ url_for('notifications') }}" style="text-decoration:none">🔔{% if unread_notifications %} <span class="notif-dot">{{ unread_notifications }}</span>{% endif %}</a>
+      {% endif %}
+    </div>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+      FORENSIX — Digital Forensics Management System. Chain of custody is sacred:
+      every handover is logged. Flask + SQLite. Sample data only — not for real cases.
+    </footer>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem('forensix-theme'); } catch (e) {}
+  if (saved) root.setAttribute('data-theme', saved);
+  var btn = document.getElementById('theme-toggle');
+  if (btn) btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('forensix-theme', next); } catch (e) {}
+    {% if user %}
+    fetch('{{ url_for("profile_theme") }}', {method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: 'csrf_token={{ csrf_token }}&theme=' + next});
+    {% endif %}
+  });
+})();
+</script>
+</body>
+</html>

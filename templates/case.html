@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ case.case_number }} — {{ case.title }} — FORENSIX{% endblock %}
+{% block content %}
+<div class="detail">
+  <span class="badge type">{{ case.type.replace('-', ' ') }}</span>
+  <span class="badge {{ case.status }}">{{ case.status.replace('-', ' ') }}</span>
+  {% if case.priority %}<span class="badge priority-{{ case.priority }}">{{ case.priority }} priority</span>{% endif %}
+  <h1 style="margin-top:10px">{{ case.case_number }} — {{ case.title }}</h1>
+  <dl class="kv">
+    <dt>Lead investigator</dt><dd>{{ case.lead_investigator }}</dd>
+    <dt>Opened</dt><dd>{{ case.opened_date }}{% if case.closed_date %} · Closed {{ case.closed_date }}{% endif %}</dd>
+    <dt>Assigned to</dt><dd>{% for s in staff %}{% if s.id == case.assigned_to %}{{ s.name }}{% endif %}{% endfor %}{% if not case.assigned_to %}Unassigned{% endif %}</dd>
+    <dt>Description</dt><dd>{{ case.description }}</dd>
+  </dl>
+  <div class="actions">
+    {% if user and user.role in ('super-admin','admin','lead-investigator','investigator') %}
+    <a class="btn btn-secondary" href="{{ url_for('case_edit', case_id=case.id) }}">Edit case</a>
+    {% endif %}
+    <a class="btn btn-outline" href="{{ url_for('case_timeline', case_id=case.id) }}">🕒 Full timeline</a>
+    <a class="btn btn-outline" href="{{ url_for('case_report_pdf', case_id=case.id) }}">📄 PDF report</a>
+    <a class="btn btn-outline" href="{{ url_for('case_export_csv', case_id=case.id) }}">⬇ CSV</a>
+    <a class="btn btn-outline" href="{{ url_for('case_export_json', case_id=case.id) }}">⬇ JSON</a>
+    <a class="btn btn-outline" href="{{ url_for('case_logs', case_id=case.id) }}">📜 Logs</a>
+    <a class="btn btn-outline" href="{{ url_for('file_upload', case_id=case.id) }}">📎 Upload file</a>
+  </div>
+
+  {% if user and user.role in ('super-admin','admin','lead-investigator','investigator') and transitions %}
+  <form method="post" action="{{ url_for('case_status', case_id=case.id) }}" class="filters">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Move workflow to
+      <select name="status">{% for t in transitions %}<option value="{{ t }}">{{ t.replace('-',' ') | title }}</option>{% endfor %}</select>
+    </label>
+    <button class="btn" type="submit">Change status</button>
+    <span class="hint">Allowed from “{{ case.status }}”: {{ transitions|join(', ') }}</span>
+  </form>
+  {% endif %}
+
+  {% if user and user.role in ('super-admin','admin','lead-investigator') %}
+  <form method="post" action="{{ url_for('case_assign', case_id=case.id) }}" class="filters">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Assign investigator
+      <select name="user_id">{% for s in staff %}<option value="{{ s.id }}" {% if s.id == case.assigned_to %}selected{% endif %}>{{ s.name }} ({{ s.role }})</option>{% endfor %}</select>
+    </label>
+    <button class="btn" type="submit">Assign</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="panel"><h2>Evidence ({{ evidence|length }})</h2>
+  {% if evidence %}
+  <div class="table-wrap"><table><tr><th>ID</th><th>Type</th><th>Description</th><th>Status</th><th>Custody</th><th></th></tr>
+  {% for e in evidence %}<tr><td><a href="{{ url_for('evidence_detail', evidence_id=e.id) }}">{{ e.evidence_id }}</a></td><td>{{ e.type }}</td><td>{{ e.description[:80] }}</td><td><span class="badge {{ e.status }}">{{ e.status }}</span></td><td>{{ e.custody_count }}</td><td><a href="{{ url_for('evidence_detail', evidence_id=e.id) }}">Open</a></td></tr>{% endfor %}</table></div>
+  {% else %}<p class="muted">No evidence logged yet.</p>{% endif %}
+  {% if user and user.role in ('super-admin','admin','lead-investigator','investigator','forensic-analyst') %}
+  <a class="btn" href="{{ url_for('evidence_new', case_id=case.id) }}">+ Log evidence</a>
+  {% endif %}
+</div>
+
+<div class="grid-2">
+  <div class="panel"><h2>People on this case</h2>
+    {% if people %}<table><tr><th>Name</th><th>Role in case</th><th>Type</th></tr>
+    {% for p in people %}<tr><td><a href="{{ url_for('person_detail', person_id=p.id) }}">{{ p.name }}</a></td><td>{{ p.role_in_case }}</td><td>{{ p.person_type }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="muted">No people linked yet.</p>{% endif %}
+    {% if user and user.role in ('super-admin','admin','lead-investigator','investigator') %}<a class="btn btn-secondary" href="{{ url_for('person_new', case_id=case.id) }}">+ Link a person</a>{% endif %}
+  </div>
+  <div class="panel"><h2>Forensics modules</h2>
+    {% if modules %}<table><tr><th>Module</th><th>Title</th><th>Status</th></tr>
+    {% for m in modules %}<tr><td>{{ MODULE_LABELS.get(m.module_type, m.module_type) }}</td><td><a href="{{ url_for('module_detail', module_id=m.id) }}">{{ m.title }}</a></td><td><span class="badge {{ m.status }}">{{ m.status }}</span></td></tr>{% endfor %}</table>
+    {% else %}<p class="muted">No module records yet.</p>{% endif %}
+    {% if user and user.role in ('super-admin','admin','lead-investigator','forensic-analyst') %}<a class="btn btn-secondary" href="{{ url_for('module_new', case_id=case.id) }}">+ Add module record</a>{% endif %}
+  </div>
+</div>
+
+<div class="panel"><h2>Lab analysis ({{ analyses|length }})</h2>
+  {% if analyses %}
+  <table><tr><th>Type</th><th>Requested by</th><th>Status</th><th>Result</th><th></th></tr>
+  {% for a in analyses %}<tr><td>{{ a.analysis_type }}</td><td>{{ a.requested_by }}</td><td><span class="badge {{ a.status }}">{{ a.status }}</span></td><td>{{ (a.result or '—')[:90] }}</td><td><a href="{{ url_for('analysis_detail', analysis_id=a.id) }}">Open</a></td></tr>{% endfor %}</table>
+  {% else %}<p class="muted">No analysis requests yet.</p>{% endif %}
+  {% if user and user.role in ('super-admin','admin','lead-investigator','investigator','forensic-analyst') %}
+  <a class="btn" href="{{ url_for('analysis_new', case_id=case.id) }}">+ Request analysis</a>{% endif %}
+</div>
+
+<div class="panel"><h2>Case notes &amp; collaboration</h2>
+  {% if notes %}
+  <ul class="timeline">{% for n in notes %}<li><span class="t-kind">{{ n.author }}</span> <span class="t-time">{{ n.created_at }}</span><br>{{ n.note }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">No notes yet — start the discussion.</p>{% endif %}
+  {% if user %}
+  <form method="post" action="{{ url_for('case_note', case_id=case.id) }}" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Add a note<textarea name="note" rows="3" required placeholder="Findings, questions, next steps…"></textarea></label>
+    <button class="btn" type="submit">Add note</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="panel"><h2>Chain of custody ({{ custody|length }} entries)</h2>
+  {% if custody %}
+  <ul class="timeline">{% for e in custody %}<li><span class="t-kind">{{ e.action }} — {{ e.evidence_id }}</span> <span class="t-time">{{ e.logged_at }}</span><br><span class="muted">{{ e.handler }}{% if e.purpose %} · Purpose: {{ e.purpose }}{% endif %} — {{ e.note or '' }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">No custody entries yet.</p>{% endif %}
+</div>
+
+{% if history %}
+<div class="panel"><h2>Status history</h2>
+  <table><tr><th>When</th><th>From</th><th>To</th><th>By</th></tr>
+  {% for h in history %}<tr><td>{{ h.changed_at }}</td><td>{{ h.old_status }}</td><td>{{ h.new_status }}</td><td>{{ h.changed_by }}</td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+
+{% if user and user.role in ('super-admin','admin','lead-investigator') %}
+<div class="danger-zone">
+  <h3>Danger zone</h3>
+  <p>Deleting this case removes its evidence, custody log, analysis requests, notes, modules, logs, files and people links.</p>
+  <form method="post" action="{{ url_for('case_delete', case_id=case.id) }}" class="inline-form" onsubmit="return confirm('Delete this case and ALL its records?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-danger" type="submit">Delete case</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

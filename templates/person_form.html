@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Link a Person — {{ case.case_number }} — FORENSIX{% endblock %}
+{% block content %}
+<h1>Link a person to {{ case.case_number }}</h1>
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Existing person (optional — pick to link, or fill in a new person below)<select name="person_id">
+    <option value="">— New person —</option>
+    {% for p in existing %}<option value="{{ p.id }}">{{ p.name }} ({{ p.person_type }})</option>{% endfor %}
+  </select></label>
+  <label>Role in this case<select name="role_in_case">
+    <option value="suspect">Suspect</option><option value="victim">Victim</option>
+    <option value="investigator">Investigator</option><option value="witness">Witness</option><option value="other">Other</option>
+  </select></label>
+  <h3>New person (leave blank if linking an existing one)</h3>
+  <label>Name<input type="text" name="name"></label>
+  <div class="row">
+    <label>Person type<select name="person_type">
+      {% for t in ['suspect','victim','investigator','witness','other'] %}<option value="{{ t }}">{{ t | title }}</option>{% endfor %}
+    </select></label>
+    <label>Contact<input type="text" name="contact" placeholder="Email / phone"></label>
+  </div>
+  <label>Notes<textarea name="notes" rows="3"></textarea></label>
+  <button class="btn" type="submit">Link person to case</button>
+  <a class="btn btn-outline" href="{{ url_for('case_detail', case_id=case.id) }}">Cancel</a>
+</form>
+{% endblock %}

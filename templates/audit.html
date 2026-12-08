@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Audit Log — FORENSIX{% endblock %}
+{% block content %}
+<h1>App-wide audit log</h1>
+<p class="muted">Every login, role change, edit and deletion — who did what, when, from where.</p>
+<form method="get" class="filters">
+  <label>Action<select name="action">
+    <option value="">All actions</option>
+    {% for a in actions %}<option value="{{ a.action }}" {% if filters.action == a.action %}selected{% endif %}>{{ a.action }}</option>{% endfor %}
+  </select></label>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<p class="muted">{{ total }} entr{{ 'ies' if total != 1 else 'y' }} · page {{ page }} of {{ pages }}</p>
+{% if entries %}
+<div class="table-wrap"><table><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th><th>IP</th></tr>
+{% for e in entries %}<tr>
+  <td>{{ e.created_at }}</td><td>{{ e.user_name }}</td><td><b>{{ e.action }}</b></td>
+  <td>{{ e.detail or '' }}{% if e.target_type %} <span class="muted">({{ e.target_type }} #{{ e.target_id }})</span>{% endif %}</td>
+  <td>{{ e.ip_address or '—' }}</td>
+</tr>{% endfor %}</table></div>
+<div class="pagination">
+  {% if page > 1 %}<a href="{{ url_for('audit_log_view', action=filters.action, page=page-1) }}">← Prev</a>{% endif %}
+  <span class="current">Page {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('audit_log_view', action=filters.action, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% else %}<div class="empty">No audit entries yet — actions from now on are logged here.</div>{% endif %}
+{% endblock %}

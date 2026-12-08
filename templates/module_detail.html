@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Module — FORENSIX{% endblock %}
+{% block content %}
+<div class="detail">
+  <span class="badge type">{{ MODULE_LABELS.get(item.module_type, item.module_type) }}</span>
+  <span class="badge {{ item.status }}">{{ item.status }}</span>
+  <h1 style="margin-top:10px">{{ item.title }}</h1>
+  <dl class="kv">
+    <dt>Case</dt><dd><a href="{{ url_for('case_detail', case_id=item.case_id) }}">{{ item.case_number }} — {{ item.case_title }}</a></dd>
+    <dt>Evidence</dt><dd>{{ item.evidence_id or '—' }}</dd>
+    <dt>Recorded by</dt><dd>{{ item.created_by or '—' }} · {{ item.created_at }}</dd>
+  </dl>
+  <p>{{ item.details or 'No details recorded.' }}</p>
+  <div class="actions">
+    {% if user and user.role in ('super-admin','admin','lead-investigator','forensic-analyst') %}
+    <a class="btn btn-secondary" href="{{ url_for('module_edit', module_id=item.id) }}">Edit</a>
+    {% endif %}
+    {% if user and user.role in ('super-admin','admin','lead-investigator') %}
+    <form method="post" action="{{ url_for('module_delete', module_id=item.id) }}" class="inline-form" onsubmit="return confirm('Delete this module record?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

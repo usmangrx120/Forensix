@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; Settings — FORENSIX{% endblock %}
+{% block content %}
+<h1>Profile &amp; settings</h1>
+<div class="detail">
+  <dl class="kv">
+    <dt>Email</dt><dd>{{ user.email }}</dd>
+    <dt>Role</dt><dd><span class="badge role-{{ user.role }}">{{ ROLE_LABELS.get(user.role, user.role) }}</span></dd>
+  </dl>
+</div>
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Display name<input type="text" name="name" value="{{ user.name }}" required></label>
+  <label>Theme<select name="theme">
+    <option value="dark" {% if user.theme == 'dark' %}selected{% endif %}>Dark (investigation room)</option>
+    <option value="light" {% if user.theme == 'light' %}selected{% endif %}>Light</option>
+  </select></label>
+  <label>New password (leave blank to keep current)<input type="password" name="new_password" placeholder="Min 6 characters"></label>
+  <button class="btn" type="submit">Save profile</button>
+</form>
+<p class="hint">The theme toggle in the top bar switches instantly; your choice here is saved to your account.</p>
+{% endblock %}

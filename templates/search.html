@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Search — FORENSIX{% endblock %}
+{% block content %}
+<h1>Search cases, evidence &amp; people</h1>
+<form method="get" class="filters">
+  <label>Search<input type="text" name="q" value="{{ q }}" placeholder="Case number, evidence ID, hash, name…" style="min-width:280px"></label>
+  <button class="btn" type="submit">Search</button>
+</form>
+{% if q %}
+  <h2>Cases ({{ cases|length }})</h2>
+  {% if cases %}<div class="grid">{% for case in cases %}{% include "case_card.html" %}{% endfor %}</div>{% else %}<p class="muted">No cases match “{{ q }}”.</p>{% endif %}
+  <h2>Evidence ({{ evidence|length }})</h2>
+  {% if evidence %}<div class="table-wrap"><table><tr><th>ID</th><th>Case</th><th>Type</th><th>Description</th><th>Status</th></tr>
+  {% for e in evidence %}<tr><td><a href="{{ url_for('evidence_detail', evidence_id=e.id) }}">{{ e.evidence_id }}</a></td><td>{{ e.case_number }}</td><td>{{ e.type }}</td><td>{{ e.description[:80] }}</td><td><span class="badge {{ e.status }}">{{ e.status }}</span></td></tr>{% endfor %}</table></div>
+  {% else %}<p class="muted">No evidence matches “{{ q }}”.</p>{% endif %}
+  <h2>People ({{ people|length }})</h2>
+  {% if people %}<div class="table-wrap"><table><tr><th>Name</th><th>Type</th><th>Contact</th></tr>
+  {% for p in people %}<tr><td><a href="{{ url_for('person_detail', person_id=p.id) }}">{{ p.name }}</a></td><td>{{ p.person_type }}</td><td>{{ p.contact or '—' }}</td></tr>{% endfor %}</table></div>
+  {% else %}<p class="muted">No people match “{{ q }}”.</p>{% endif %}
+{% else %}
+  <p class="muted">Type a keyword above — case numbers (FR-2026-001), evidence IDs (EV-0001), hashes, names and descriptions are all searchable.</p>
+{% endif %}
+{% endblock %}

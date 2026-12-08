@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Lab Analysis — FORENSIX{% endblock %}
+{% block content %}
+<h1>Lab analysis requests</h1>
+<form method="get" class="filters">
+  <label>Status<select name="status">
+    <option value="">All statuses</option>
+    {% for s in analysis_statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s.replace('-',' ') | title }}</option>{% endfor %}
+  </select></label>
+  <label>Type<select name="type">
+    <option value="">All types</option>
+    {% for t in analysis_types %}<option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t.replace('-',' ') | title }}</option>{% endfor %}
+  </select></label>
+  <button class="btn" type="submit">Filter</button>
+  {% if filters.status or filters.type %}<a href="{{ url_for('analysis_list') }}" class="btn btn-outline">Clear</a>{% endif %}
+</form>
+<p class="muted">{{ total }} request{{ 's' if total != 1 else '' }} · page {{ page }} of {{ pages }}</p>
+{% if analyses %}
+<div class="table-wrap"><table><tr><th>Case</th><th>Type</th><th>Requested by</th><th>Status</th><th>Requested</th><th></th></tr>
+{% for a in analyses %}<tr>
+  <td><a href="{{ url_for('case_detail', case_id=a.case_id) }}">{{ a.case_number }}</a></td>
+  <td>{{ a.analysis_type }}</td><td>{{ a.requested_by }}</td>
+  <td><span class="badge {{ a.status }}">{{ a.status }}</span></td><td>{{ a.requested_at }}</td>
+  <td><a href="{{ url_for('analysis_detail', analysis_id=a.id) }}">Open</a></td>
+</tr>{% endfor %}</table></div>
+<div class="pagination">
+  {% if page > 1 %}<a href="{{ url_for('analysis_list', status=filters.status, type=filters.type, page=page-1) }}">← Prev</a>{% endif %}
+  <span class="current">Page {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('analysis_list', status=filters.status, type=filters.type, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% else %}<div class="empty">No analysis requests match.</div>{% endif %}
+{% endblock %}

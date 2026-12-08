@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{% if case %}Edit {{ case.case_number }}{% else %}Open a New Case{% endif %} — FORENSIX{% endblock %}
+{% block content %}
+<h1>{% if case %}Edit case {{ case.case_number }}{% else %}Open a new case{% endif %}</h1>
+{% if not case %}<p class="hint">Suggested case number: <strong>{{ suggested_number }}</strong> (assigned automatically).</p>{% endif %}
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Title<input type="text" name="title" value="{{ case.title if case else '' }}" required></label>
+  <div class="row">
+    <label>Type<select name="type">{% for t in case_types %}<option value="{{ t }}" {% if case and case.type == t %}selected{% endif %}>{{ t.replace('-',' ') | title }}</option>{% endfor %}</select></label>
+    <label>Status<select name="status">{% for s in case_statuses %}<option value="{{ s }}" {% if case and case.status == s %}selected{% endif %}>{{ s.replace('-',' ') | title }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="row">
+    <label>Lead investigator<input type="text" name="lead_investigator" value="{{ case.lead_investigator if case else (user.name if user else '') }}" required></label>
+    <label>Priority<select name="priority">
+      {% for p in ['low','medium','high','critical'] %}<option value="{{ p }}" {% if case and case.priority == p %}selected{% endif %} {% if not case and p == 'medium' %}selected{% endif %}>{{ p | title }}</option>{% endfor %}
+    </select></label>
+  </div>
+  <label>Description<textarea name="description" rows="5" required>{{ case.description if case else '' }}</textarea></label>
+  <div class="row">
+    <label>Opened date<input type="date" name="opened_date" value="{{ case.opened_date if case else '' }}" required></label>
+    {% if case %}<label>Closed date<input type="date" name="closed_date" value="{{ case.closed_date or '' }}"></label>{% endif %}
+  </div>
+  <button class="btn" type="submit">{% if case %}Save changes{% else %}Open case{% endif %}</button>
+  <a class="btn btn-outline" href="{{ url_for('cases') }}">Cancel</a>
+</form>
+{% endblock %}

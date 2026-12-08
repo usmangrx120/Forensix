@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ person.name }} — FORENSIX{% endblock %}
+{% block content %}
+<h1>Edit person — {{ person.name }}</h1>
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Name<input type="text" name="name" value="{{ person.name }}" required></label>
+  <div class="row">
+    <label>Person type<select name="person_type">
+      {% for t in ['suspect','victim','investigator','witness','other'] %}<option value="{{ t }}" {% if person.person_type == t %}selected{% endif %}>{{ t | title }}</option>{% endfor %}
+    </select></label>
+    <label>Contact<input type="text" name="contact" value="{{ person.contact or '' }}"></label>
+  </div>
+  <label>Notes<textarea name="notes" rows="3">{{ person.notes or '' }}</textarea></label>
+  <button class="btn" type="submit">Save changes</button>
+  <a class="btn btn-outline" href="{{ url_for('person_detail', person_id=person.id) }}">Cancel</a>
+</form>
+{% endblock %}

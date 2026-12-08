@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Forensics Modules — FORENSIX{% endblock %}
+{% block content %}
+<h1>Forensics modules</h1>
+<p class="muted">Structured disk, memory, mobile and network examination records — each linked to a case and evidence.</p>
+<form method="get" class="filters">
+  <label>Module type<select name="type">
+    <option value="">All modules</option>
+    {% for t in module_types %}<option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ MODULE_LABELS.get(t, t) }}</option>{% endfor %}
+  </select></label>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<p class="muted">{{ total }} record{{ 's' if total != 1 else '' }} · page {{ page }} of {{ pages }}</p>
+{% if modules %}
+<div class="table-wrap"><table><tr><th>Case</th><th>Module</th><th>Title</th><th>Status</th><th>By</th><th></th></tr>
+{% for m in modules %}<tr>
+  <td>{{ m.case_number }}</td><td>{{ MODULE_LABELS.get(m.module_type, m.module_type) }}</td>
+  <td>{{ m.title }}</td><td><span class="badge {{ m.status }}">{{ m.status }}</span></td><td>{{ m.created_by or '—' }}</td>
+  <td><a href="{{ url_for('module_detail', module_id=m.id) }}">Open</a></td>
+</tr>{% endfor %}</table></div>
+<div class="pagination">
+  {% if page > 1 %}<a href="{{ url_for('modules_list', type=filters.type, page=page-1) }}">← Prev</a>{% endif %}
+  <span class="current">Page {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('modules_list', type=filters.type, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% else %}<div class="empty">No module records yet. Add one from a case page.</div>{% endif %}
+{% endblock %}

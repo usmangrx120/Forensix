@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ item.original_name }} — File — FORENSIX{% endblock %}
+{% block content %}
+<div class="detail">
+  <h1>{{ item.original_name }}</h1>
+  <dl class="kv">
+    <dt>Case</dt><dd><a href="{{ url_for('case_detail', case_id=item.case_id) }}">{{ item.case_number }}</a></dd>
+    <dt>Size</dt><dd>{{ item.size_bytes }} bytes</dd>
+    <dt>Type / format</dt><dd>{{ item.file_type or '—' }}{% if meta.dimensions %} · {{ meta.dimensions }}{% endif %}{% if meta.mode %} · mode {{ meta.mode }}{% endif %}</dd>
+    <dt>Uploaded by</dt><dd>{{ item.uploaded_by or '—' }} · {{ item.uploaded_at }}</dd>
+  </dl>
+  <p><b>SHA-256</b></p><p class="hash">{{ item.sha256 }}</p>
+  <p><b>MD5</b></p><p class="hash">{{ item.md5 }}</p>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('file_download', file_id=item.id) }}">⬇ Download file</a>
+    {% if user and user.role in ('super-admin','admin','lead-investigator') %}
+    <form method="post" action="{{ url_for('file_delete', file_id=item.id) }}" class="inline-form" onsubmit="return confirm('Delete this uploaded file?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<div class="panel"><h2>EXIF &amp; metadata</h2>
+  {% if meta.exif %}
+  <div class="table-wrap"><table><tr><th>Field</th><th>Value</th></tr>
+  {% for k, v in meta.exif.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table></div>
+  {% else %}
+  <p class="muted">No EXIF fields found in this file{% if meta.format == 'PNG' or meta.format == 'GIF' %} (this format rarely carries EXIF){% endif %}. Size, type, dimensions and hashes above were still extracted for real.</p>
+  {% endif %}
+  {% if meta.dimensions %}<p class="muted">Dimensions: {{ meta.dimensions }} · Mode: {{ meta.mode }}</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Analytics — FORENSIX{% endblock %}
+{% block content %}
+<h1>Investigation analytics</h1>
+<p class="muted">All charts are rendered on the server from live database data — no JavaScript chart library, no CDN.</p>
+
+<div class="grid-2">
+  <div class="panel"><h2>Cases opened over time</h2>{{ monthly_chart|safe }}</div>
+  <div class="panel"><h2>Evidence by type</h2>{{ ev_chart|safe }}</div>
+</div>
+<div class="panel"><h2>Cases by status</h2>{{ status_chart|safe }}</div>
+
+<div class="grid-2">
+  <div class="panel"><h2>Case turnaround (closed cases)</h2>
+    {% if turnaround %}
+    <p class="muted">Average time to close: <b>{% if avg_days %}{{ '%.1f' % avg_days }} days{% else %}—{% endif %}</b></p>
+    <table><tr><th>Case</th><th>Opened</th><th>Closed</th><th>Days</th></tr>
+    {% for t in turnaround %}<tr><td>{{ t.case_number }}</td><td>{{ t.opened_date }}</td><td>{{ t.closed_date }}</td><td><b>{{ t.days }}</b></td></tr>{% endfor %}</table>
+    {% else %}<p class="muted">No closed cases yet — turnaround appears once cases close.</p>{% endif %}
+  </div>
+  <div class="panel"><h2>Analysis turnaround by type</h2>
+    {% if analysis_turnaround %}
+    <table><tr><th>Analysis type</th><th>Completed</th><th>Avg days</th></tr>
+    {% for a in analysis_turnaround %}<tr><td>{{ a.analysis_type }}</td><td>{{ a.n }}</td><td>{{ a.avg_days }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="muted">No completed analysis yet.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

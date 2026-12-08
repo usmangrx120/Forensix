@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Files &amp; EXIF — FORENSIX{% endblock %}
+{% block content %}
+<h1>Uploaded files — metadata &amp; EXIF</h1>
+<p class="muted">Files are stored outside the web root, hashed on upload (SHA-256 + MD5), and their metadata extracted for real.</p>
+<p class="muted">{{ total }} file{{ 's' if total != 1 else '' }} · page {{ page }} of {{ pages }}</p>
+{% if files %}
+<div class="table-wrap"><table><tr><th>File</th><th>Case</th><th>Type</th><th>Size</th><th>Uploaded by</th><th></th></tr>
+{% for f in files %}<tr>
+  <td>{{ f.original_name }}</td><td>{{ f.case_number }}</td><td>{{ f.file_type or '—' }}</td>
+  <td>{{ f.size_bytes }} B</td><td>{{ f.uploaded_by or '—' }}</td>
+  <td><a href="{{ url_for('file_detail', file_id=f.id) }}">Details</a></td>
+</tr>{% endfor %}</table></div>
+<div class="pagination">
+  {% if page > 1 %}<a href="{{ url_for('files_list', page=page-1) }}">← Prev</a>{% endif %}
+  <span class="current">Page {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('files_list', page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% else %}<div class="empty">No files uploaded yet. Upload one from a case page.</div>{% endif %}
+{% endblock %}

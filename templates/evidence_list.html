@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Evidence — FORENSIX{% endblock %}
+{% block content %}
+<h1>All evidence</h1>
+<form method="get" class="filters">
+  <label>Search<input type="text" name="q" value="{{ filters.q }}" placeholder="ID, description, hash, storage…"></label>
+  <label>Type<select name="type">
+    <option value="">All types</option>
+    {% for t in evidence_types %}<option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t.replace('-',' ') | title }}</option>{% endfor %}
+  </select></label>
+  <label>Status<select name="status">
+    <option value="">All statuses</option>
+    {% for s in evidence_statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s.replace('-',' ') | title }}</option>{% endfor %}
+  </select></label>
+  <label>Case<select name="case">
+    <option value="">All cases</option>
+    {% for c in cases %}<option value="{{ c.id }}" {% if filters.case == c.id|string %}selected{% endif %}>{{ c.case_number }}</option>{% endfor %}
+  </select></label>
+  <label>Sort<select name="sort">
+    <option value="id DESC" {% if sort == 'id DESC' %}selected{% endif %}>Newest first</option>
+    <option value="id ASC" {% if sort == 'id ASC' %}selected{% endif %}>Oldest first</option>
+    <option value="type ASC" {% if sort == 'type ASC' %}selected{% endif %}>Type A–Z</option>
+    <option value="status ASC" {% if sort == 'status ASC' %}selected{% endif %}>Status</option>
+    <option value="collected_date DESC" {% if sort == 'collected_date DESC' %}selected{% endif %}>Collected date</option>
+  </select></label>
+  <button class="btn" type="submit">Filter</button>
+  {% if filters.q or filters.type or filters.status or filters.case %}<a href="{{ url_for('evidence_list') }}" class="btn btn-outline">Clear</a>{% endif %}
+</form>
+<p class="muted">{{ total }} item{{ 's' if total != 1 else '' }} · page {{ page }} of {{ pages }}</p>
+{% if evidence %}
+<div class="table-wrap"><table><tr><th>ID</th><th>Case</th><th>Type</th><th>Description</th><th>Status</th><th>Collected</th></tr>
+{% for e in evidence %}<tr>
+  <td><a href="{{ url_for('evidence_detail', evidence_id=e.id) }}">{{ e.evidence_id }}</a></td>
+  <td><a href="{{ url_for('case_detail', case_id=e.case_id) }}">{{ e.case_number }}</a></td>
+  <td>{{ e.type }}</td><td>{{ e.description[:70] }}</td>
+  <td><span class="badge {{ e.status }}">{{ e.status }}</span></td><td>{{ e.collected_date }}</td>
+</tr>{% endfor %}</table></div>
+<div class="pagination">
+  {% if page > 1 %}<a href="{{ url_for('evidence_list', q=filters.q, type=filters.type, status=filters.status, case=filters.case, sort=sort, page=page-1) }}">← Prev</a>{% endif %}
+  <span class="current">Page {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('evidence_list', q=filters.q, type=filters.type, status=filters.status, case=filters.case, sort=sort, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% else %}<div class="empty">No evidence matches those filters.</div>{% endif %}
+{% endblock %}

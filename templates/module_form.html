@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if item %}Edit Module{% else %}Add Forensics Module — {{ case.case_number }}{% endif %} — FORENSIX{% endblock %}
+{% block content %}
+<h1>{% if item %}Edit module record{% else %}Add forensics module — {{ case.case_number }}{% endif %}</h1>
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Module type<select name="module_type">
+    {% for t, label in MODULE_LABELS.items() %}<option value="{{ t }}" {% if item and item.module_type == t %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></label>
+  <label>Title<input type="text" name="title" value="{{ item.title if item else '' }}" required placeholder="e.g. RAM dump analysis — ransomware process"></label>
+  <label>Linked evidence (optional)<select name="evidence_id">
+    <option value="">— None —</option>
+    {% for e in evidence %}<option value="{{ e.id }}" {% if item and item.evidence_id == e.id %}selected{% endif %}>{{ e.evidence_id }} — {{ e.description[:60] }}</option>{% endfor %}
+  </select></label>
+  <label>Status<select name="status">{% for s in ['pending','in-progress','completed'] %}<option value="{{ s }}" {% if item and item.status == s %}selected{% endif %}>{{ s.replace('-',' ') | title }}</option>{% endfor %}</select></label>
+  <label>Details<textarea name="details" rows="5">{{ item.details if item else '' }}</textarea></label>
+  <button class="btn" type="submit">{% if item %}Save changes{% else %}Add module record{% endif %}</button>
+  <a class="btn btn-outline" href="{{ url_for('case_detail', case_id=case.id) }}">Cancel</a>
+</form>
+{% endblock %}

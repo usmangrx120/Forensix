@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Notifications — FORENSIX{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<form method="post" action="{{ url_for('notifications_read_all') }}" class="inline-form" style="margin-bottom:14px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="btn btn-secondary btn-small" type="submit">Mark all as read</button>
+</form>
+{% if notifications %}
+<div class="table-wrap"><table><tr><th>When</th><th>Title</th><th>Message</th><th></th><th></th></tr>
+{% for n in notifications %}<tr {% if not n.is_read %}style="font-weight:600"{% endif %}>
+  <td>{{ n.created_at }}</td><td>{{ n.title }}</td><td>{{ n.message or '' }}</td>
+  <td>{% if n.link %}<a href="{{ n.link }}">Open</a>{% endif %}</td>
+  <td>{% if not n.is_read %}
+    <form method="post" action="{{ url_for('notification_read', note_id=n.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-outline" type="submit">Mark read</button></form>{% else %}<span class="muted">Read</span>{% endif %}</td>
+</tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No notifications yet. You will be notified when a case is assigned to you or your analysis request completes.</div>{% endif %}
+{% endblock %}

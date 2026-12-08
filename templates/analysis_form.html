@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{% if item %}Edit Analysis Request{% else %}Request Lab Analysis — {{ case.case_number }}{% endif %} — FORENSIX{% endblock %}
+{% block content %}
+<h1>{% if item %}Edit analysis request{% else %}Request lab analysis — {{ case.case_number }}{% endif %}</h1>
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Analysis type<select name="analysis_type">{% for t in analysis_types %}<option value="{{ t }}" {% if item and item.analysis_type == t %}selected{% endif %}>{{ t.replace('-',' ') | title }}</option>{% endfor %}</select></label>
+  <label>Evidence (optional)<select name="evidence_id">
+    <option value="">— No specific item —</option>
+    {% for e in evidence %}<option value="{{ e.id }}" {% if item and item.evidence_id == e.id %}selected{% endif %}>{{ e.evidence_id }} — {{ e.description[:60] }}</option>{% endfor %}
+  </select></label>
+  <label>Requested by<input type="text" name="requested_by" value="{{ item.requested_by if item else (user.name if user else '') }}" required></label>
+  <label>What should the lab do?<textarea name="description" rows="4" required>{{ item.description if item else '' }}</textarea></label>
+  {% if item %}
+  <label>Status<select name="status">{% for s in analysis_statuses %}<option value="{{ s }}" {% if item.status == s %}selected{% endif %}>{{ s.replace('-',' ') | title }}</option>{% endfor %}</select></label>
+  <label>Result<textarea name="result" rows="5" placeholder="Written findings when completed…">{{ item.result or '' }}</textarea></label>
+  {% endif %}
+  <button class="btn" type="submit">{% if item %}Save changes{% else %}Submit request{% endif %}</button>
+  <a class="btn btn-outline" href="{{ url_for('analysis_list') }}">Cancel</a>
+</form>
+{% endblock %}

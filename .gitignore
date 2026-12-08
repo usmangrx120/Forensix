@@ -1,0 +1,17 @@
+# Python / SQLite / secrets — never commit these
+__pycache__/
+*.pyc
+*.db
+venv/
+.venv-ci/
+.secret_key
+
+# Vendored wheelhouse for offline Docker builds (built by
+# `python3 -m pip wheel -w vendor -r requirements.txt`);
+# never committed — see the Dockerfile.
+vendor/
+
+# Smoke-test output (curl -o smoke.html / build-and-smoke.sh)
+# — build artifact, never committed.
+smoke-*.html
+smoke.html

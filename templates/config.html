@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}System Configuration — FORENSIX{% endblock %}
+{% block content %}
+<h1>System configuration</h1>
+<p class="muted">Lab-wide settings. Only admins can change these; changes are written to the audit log.</p>
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for key, label in keys %}
+  <label>{{ label }}<input type="text" name="{{ key }}" value="{{ values[key] }}"></label>
+  {% endfor %}
+  <button class="btn" type="submit">Save configuration</button>
+</form>
+<div class="panel" style="margin-top:20px"><h2>Admin setup — secret key</h2>
+  <p>The Flask <code>SECRET_KEY</code> is read from the <code>FORENSICS_SECRET_KEY</code> environment variable. If it is not set, the app generates a random key on first start and persists it in <code>.secret_key</code> (mode 0600) next to <code>app.py</code> — never commit that file. To rotate the key, stop the service, delete <code>.secret_key</code> (all sessions will be invalidated), and restart.</p>
+  <p class="hint">Sessions are permanent (8 hours), HttpOnly, SameSite=Lax. Passwords are hashed with werkzeug. All POSTs carry a per-session CSRF token.</p>
+</div>
+{% endblock %}

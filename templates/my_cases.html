@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}My Cases — FORENSIX{% endblock %}
+{% block content %}
+<h1>My cases</h1>
+<p class="hint">Cases where you are the lead investigator, the assignee, or the creator.</p>
+{% if cases %}
+  <div class="grid">{% for case in cases %}{% include "case_card.html" %}{% endfor %}</div>
+{% else %}
+  <div class="empty">No cases assigned to you yet. Ask a lead investigator to assign one.</div>
+{% endif %}
+{% endblock %}

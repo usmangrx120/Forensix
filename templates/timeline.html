@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Timeline — {{ case.case_number }} — FORENSIX{% endblock %}
+{% block content %}
+<h1>Timeline — {{ case.case_number }}</h1>
+<p class="muted">{{ case.title }} · One chronological reconstruction combining custody handovers, analysis, status changes, log entries and case notes.</p>
+<div class="actions">
+  <a class="btn btn-outline" href="{{ url_for('case_detail', case_id=case.id) }}">← Back to case</a>
+  <a class="btn btn-outline" href="{{ url_for('case_report_pdf', case_id=case.id) }}">📄 PDF report</a>
+</div>
+{% if events %}
+<ul class="timeline">
+  {% for e in events %}
+  <li><span class="t-kind">{{ e.kind }}</span> <span class="t-time">{{ e.time }}</span><br>{{ e.detail }}</li>
+  {% endfor %}
+</ul>
+{% else %}<div class="empty">No timeline events yet.</div>{% endif %}
+{% endblock %}

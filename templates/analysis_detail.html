@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Analysis Request — FORENSIX{% endblock %}
+{% block content %}
+<div class="detail">
+  <span class="badge {{ item.status }}">{{ item.status.replace('-', ' ') }}</span>
+  <h1 style="margin-top:10px">{{ item.analysis_type.replace('-', ' ') | title }}</h1>
+  <dl class="kv">
+    <dt>Case</dt><dd><a href="{{ url_for('case_detail', case_id=item.case_id) }}">{{ item.case_number }} — {{ item.case_title }}</a></dd>
+    <dt>Evidence</dt><dd>{{ item.evidence_id or '—' }}</dd>
+    <dt>Requested by</dt><dd>{{ item.requested_by }} · {{ item.requested_at }}</dd>
+    <dt>Completed</dt><dd>{{ item.completed_at or '—' }}</dd>
+  </dl>
+  <p>{{ item.description }}</p>
+  {% if item.result %}
+  <h3>Result</h3>
+  <div class="result-box">{{ item.result }}</div>
+  {% endif %}
+  <div class="actions">
+    {% if user and user.role in ('super-admin','admin','lead-investigator','forensic-analyst') %}
+    <a class="btn btn-secondary" href="{{ url_for('analysis_edit', analysis_id=item.id) }}">Edit / record result</a>
+    {% endif %}
+    {% if user and user.role in ('super-admin','admin','lead-investigator') %}
+    <form method="post" action="{{ url_for('analysis_delete', analysis_id=item.id) }}" class="inline-form" onsubmit="return confirm('Delete this analysis request?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

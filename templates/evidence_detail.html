@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ item.evidence_id }} — Evidence — FORENSIX{% endblock %}
+{% block content %}
+<div class="detail">
+  <span class="badge type">{{ item.type.replace('-', ' ') }}</span>
+  <span class="badge {{ item.status }}">{{ item.status.replace('-', ' ') }}</span>
+  <h1 style="margin-top:10px">{{ item.evidence_id }} — {{ item.description }}</h1>
+  <p class="meta">Case: <a href="{{ url_for('case_detail', case_id=item.case_id) }}">{{ item.case_number }} — {{ item.case_title }}</a></p>
+  <dl class="kv">
+    <dt>Storage location</dt><dd>{{ item.storage_location }}</dd>
+    <dt>Collected by</dt><dd>{{ item.collected_by }} · {{ item.collected_date }}</dd>
+    <dt>Hash algorithm</dt><dd>{{ item.hash_algorithm }}</dd>
+  </dl>
+  <p><b>SHA-256</b></p><p class="hash">{{ item.hash_value }}</p>
+  <p><b>MD5</b></p><p class="hash">{{ item.md5_hash or '—' }}</p>
+  <div class="actions">
+    {% if user and user.role in ('super-admin','admin','lead-investigator','investigator','forensic-analyst') %}
+    <form method="post" action="{{ url_for('evidence_verify', evidence_id=item.id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-success" type="submit">✓ Verify hashes now</button>
+    </form>
+    <a class="btn btn-secondary" href="{{ url_for('evidence_edit', evidence_id=item.id) }}">Edit evidence</a>
+    {% endif %}
+    <a class="btn btn-outline" href="{{ url_for('custody_new', evidence_id=item.id) }}">+ Custody entry</a>
+  </div>
+  <p class="hint">Verification recomputes SHA-256 + MD5 from the attached source file when one exists; otherwise it recomputes the recorded-hash fingerprint (MD5 of the recorded SHA-256) and checks the SHA-256 format. Every check is recorded below.</p>
+</div>
+
+{% if acquisition %}
+<div class="panel"><h2>Acquisition &amp; preservation</h2>
+  <dl class="kv">
+    <dt>Method</dt><dd>{{ acquisition.method or '—' }}</dd>
+    <dt>Device</dt><dd>{{ acquisition.device or '—' }}</dd>
+    <dt>Write blocker</dt><dd>{{ acquisition.write_blocker or '—' }}</dd>
+    <dt>Acquired by</dt><dd>{{ acquisition.acquired_by or '—' }} · {{ acquisition.acquired_at }}</dd>
+  </dl>
+</div>
+{% endif %}
+
+{% if user and user.role in ('super-admin','admin','lead-investigator','investigator','forensic-analyst') %}
+<div class="panel"><h2>Record acquisition &amp; preservation</h2>
+  <form method="post" action="{{ url_for('evidence_acquisition', evidence_id=item.id) }}" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="row">
+      <label>Acquisition method<input type="text" name="method" placeholder="e.g. FTK Imager, dd, Cellebrite UFED"></label>
+      <label>Device<input type="text" name="device" placeholder="e.g. Samsung Galaxy A34, 512 GB SSD"></label>
+    </div>
+    <label>Write-blocker note<input type="text" name="write_blocker" placeholder="e.g. Tableau T8u, serial TB-8U-0142"></label>
+    <button class="btn" type="submit">Save acquisition record</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="panel"><h2>Hash verifications</h2>
+  {% if verifications %}
+  <table><tr><th>When</th><th>By</th><th>Result</th><th>Detail</th></tr>
+  {% for v in verifications %}<tr><td>{{ v.verified_at }}</td><td>{{ v.verified_by }}</td><td><span class="badge {{ v.result }}">{{ v.result }}</span></td><td>{{ v.detail }}</td></tr>{% endfor %}</table>
+  {% else %}<p class="muted">Never verified. Use “Verify hashes now” above.</p>{% endif %}
+</div>
+
+<div class="panel"><h2>Linked evidence (correlation)</h2>
+  {% if links %}
+  <table><tr><th>Linked item</th><th>Relation</th><th></th></tr>
+  {% for l in links %}<tr><td><a href="{{ url_for('evidence_detail', evidence_id=l.linked_id) }}">{{ l.linked_code }}</a> — {{ l.linked_desc[:70] }}</td><td>{{ l.relation }}</td>
+  <td>{% if user and user.role in ('super-admin','admin','lead-investigator','investigator','forensic-analyst') %}
+    <form method="post" action="{{ url_for('evidence_unlink', evidence_id=item.id, link_id=l.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-small btn-outline" type="submit">Remove</button></form>{% endif %}</td></tr>{% endfor %}</table>
+  {% else %}<p class="muted">No links yet.</p>{% endif %}
+  {% if user and user.role in ('super-admin','admin','lead-investigator','investigator','forensic-analyst') and others %}
+  <form method="post" action="{{ url_for('evidence_link', evidence_id=item.id) }}" class="filters">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Link to<select name="linked_id">{% for o in others %}<option value="{{ o.id }}">{{ o.evidence_id }} — {{ o.description[:50] }}</option>{% endfor %}</select></label>
+    <label>Relation<select name="relation">
+      <option value="same-device">Same device</option><option value="same-suspect">Same suspect</option>
+      <option value="derived-from">Derived from</option><option value="related-incident">Related incident</option>
+      <option value="same-source">Same source</option><option value="other">Other</option>
+    </select></label>
+    <button class="btn" type="submit">Link evidence</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if uploads %}
+<div class="panel"><h2>Attached files</h2>
+  <table><tr><th>File</th><th>Size</th><th>SHA-256</th><th></th></tr>
+  {% for f in uploads %}<tr><td>{{ f.original_name }}</td><td>{{ f.size_bytes }} B</td><td class="mono">{{ f.sha256[:24] }}…</td><td><a href="{{ url_for('file_detail', file_id=f.id) }}">Details</a></td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+
+<div class="panel"><h2>Chain of custody ({{ custody|length }})</h2>
+  {% if custody %}
+  <ul class="timeline">{% for e in custody %}<li><span class="t-kind">{{ e.action }}</span> <span class="t-time">{{ e.logged_at }}</span><br><span class="muted">{{ e.handler }}{% if e.purpose %} · Purpose: {{ e.purpose }}{% endif %} — {{ e.note or '' }}</span>
+  {% if user and user.is_admin %} <a href="{{ url_for('custody_edit', entry_id=e.id) }}">Correct</a>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">No custody entries.</p>{% endif %}
+</div>
+
+{% if analyses %}
+<div class="panel"><h2>Analysis requests</h2>
+  <table><tr><th>Type</th><th>Status</th><th>Result</th><th></th></tr>
+  {% for a in analyses %}<tr><td>{{ a.analysis_type }}</td><td><span class="badge {{ a.status }}">{{ a.status }}</span></td><td>{{ (a.result or '—')[:90] }}</td><td><a href="{{ url_for('analysis_detail', analysis_id=a.id) }}">Open</a></td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+
+{% if user and user.role in ('super-admin','admin','lead-investigator') %}
+<div class="danger-zone"><h3>Danger zone</h3>
+  <form method="post" action="{{ url_for('evidence_delete', evidence_id=item.id) }}" class="inline-form" onsubmit="return confirm('Delete this evidence item and its custody log?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-danger" type="submit">Delete evidence</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

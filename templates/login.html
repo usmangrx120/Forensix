@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in — FORENSIX{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="auth-card">
+  <div class="brand-mark">🔍</div>
+  <h1>Log in to FORENSIX</h1>
+  <p class="muted">Digital Forensics Management System — chain of custody, lab analysis, integrity verification.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Email<input type="email" name="email" required></label>
+    <label>Password<input type="password" name="password" required></label>
+    <button class="btn" type="submit" style="width:100%">Log in</button>
+  </form>
+  <p>No account yet? <a href="{{ url_for('register') }}">Sign up</a> as investigator, analyst or trainee.</p>
+</div></div>
+{% endblock %}

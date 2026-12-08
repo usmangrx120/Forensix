@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ person.name }} — FORENSIX{% endblock %}
+{% block content %}
+<div class="detail">
+  <span class="badge type">{{ person.person_type }}</span>
+  <h1 style="margin-top:10px">{{ person.name }}</h1>
+  <dl class="kv">
+    <dt>Contact</dt><dd>{{ person.contact or '—' }}</dd>
+    <dt>Notes</dt><dd>{{ person.notes or '—' }}</dd>
+    <dt>Recorded</dt><dd>{{ person.created_at }}</dd>
+  </dl>
+  <div class="actions">
+    {% if user and user.role in ('super-admin','admin','lead-investigator','investigator') %}
+    <a class="btn btn-secondary" href="{{ url_for('person_edit', person_id=person.id) }}">Edit</a>
+    {% endif %}
+    {% if user and user.role in ('super-admin','admin','lead-investigator') %}
+    <form method="post" action="{{ url_for('person_delete', person_id=person.id) }}" class="inline-form" onsubmit="return confirm('Delete this person?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<div class="panel"><h2>Linked cases</h2>
+  {% if cases %}
+  <table><tr><th>Case</th><th>Title</th><th>Role in case</th><th>Status</th></tr>
+  {% for c in cases %}<tr><td><a href="{{ url_for('case_detail', case_id=c.id) }}">{{ c.case_number }}</a></td><td>{{ c.title }}</td><td>{{ c.role_in_case }}</td><td><span class="badge {{ c.status }}">{{ c.status }}</span></td></tr>{% endfor %}</table>
+  {% else %}<p class="muted">Not linked to any case.</p>{% endif %}
+</div>
+{% endblock %}

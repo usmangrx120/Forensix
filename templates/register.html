@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign up — FORENSIX{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="auth-card">
+  <div class="brand-mark">🔍</div>
+  <h1>Create a lab account</h1>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Full name<input type="text" name="name" required></label>
+    <label>Email<input type="email" name="email" required></label>
+    <label>Password (min 6 characters)<input type="password" name="password" required></label>
+    <label>Role
+      <select name="role">
+        <option value="investigator">Investigator — opens cases, logs evidence</option>
+        <option value="forensic-analyst">Forensic Analyst — works lab analysis requests</option>
+        <option value="student">Student / Trainee — read-only, learning access</option>
+      </select>
+    </label>
+    <button class="btn" type="submit" style="width:100%">Sign up</button>
+  </form>
+  <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a>.</p>
+  <p class="hint">Admin, Lead Investigator and Super Admin accounts are created by an admin — they cannot self-register.</p>
+</div></div>
+{% endblock %}

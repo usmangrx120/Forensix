@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{% if item %}Edit {{ item.evidence_id }}{% else %}Log Evidence — {{ case.case_number }}{% endif %} — FORENSIX{% endblock %}
+{% block content %}
+<h1>{% if item %}Edit evidence {{ item.evidence_id }}{% else %}Log evidence for {{ case.case_number }} — {{ case.title }}{% endif %}</h1>
+{% if not item %}<p class="hint">Suggested evidence ID: <strong>{{ suggested_id }}</strong> (assigned automatically).</p>{% endif %}
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="row">
+    <label>Type<select name="type">{% for t in evidence_types %}<option value="{{ t }}" {% if item and item.type == t %}selected{% endif %}>{{ t.replace('-',' ') | title }}</option>{% endfor %}</select></label>
+    <label>Status<select name="status">{% for s in evidence_statuses %}<option value="{{ s }}" {% if item and item.status == s %}selected{% endif %}>{{ s.replace('-',' ') | title }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Description<textarea name="description" rows="3" required>{{ item.description if item else '' }}</textarea></label>
+  <label>SHA-256 hash (64 hex characters)<input type="text" name="hash_value" value="{{ item.hash_value if item else '' }}" required class="mono"></label>
+  <label>MD5 hash (optional — auto-filled as MD5 of the SHA-256 if left blank)<input type="text" name="md5_hash" value="{{ item.md5_hash if item and item.md5_hash else '' }}" class="mono"></label>
+  <label>Hash algorithm<input type="text" name="hash_algorithm" value="{{ item.hash_algorithm if item else 'SHA-256' }}"></label>
+  <label>Storage location<input type="text" name="storage_location" value="{{ item.storage_location if item else '' }}" required></label>
+  <div class="row">
+    <label>Collected by<input type="text" name="collected_by" value="{{ item.collected_by if item else (user.name if user else '') }}" required></label>
+    <label>Collected date<input type="date" name="collected_date" value="{{ item.collected_date if item else '' }}" required></label>
+  </div>
+  {% if not item %}
+  <h3>Acquisition &amp; preservation</h3>
+  <div class="row">
+    <label>Acquisition method<input type="text" name="acquisition_method" placeholder="e.g. FTK Imager"></label>
+    <label>Device<input type="text" name="acquisition_device" placeholder="e.g. 512 GB SSD"></label>
+  </div>
+  <label>Write-blocker note<input type="text" name="write_blocker" placeholder="e.g. Tableau T8u, serial TB-8U-0142"></label>
+  {% endif %}
+  <button class="btn" type="submit">{% if item %}Save changes{% else %}Log evidence{% endif %}</button>
+  <a class="btn btn-outline" href="{{ url_for('evidence_list') }}">Cancel</a>
+</form>
+{% endblock %}

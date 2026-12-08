@@ -1,0 +1,11 @@
+# FORENSIX — Digital Forensics Management System
+# Direct dependencies of app.py / seed.py / migrate.py.
+# Versions pinned from the project's venv (pip freeze, Python 3.12).
+Flask==3.1.3
+Werkzeug==3.1.9
+fpdf2==2.9.0
+pillow==13.0.0
+# WSGI server used as the container entrypoint (gunicorn app:app).
+# Not present in the local venv, so unpinned; pip installs the latest
+# release (verified available as a wheel on PyPI).
+gunicorn

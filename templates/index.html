@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}FORENSIX — Dashboard{% endblock %}
+{% block content %}
+<div class="hero">
+  <h1>{% if user %}Welcome back, {{ user.name.split(' ')[0] }}{% else %}FORENSIX — Digital Forensics Lab{% endif %}</h1>
+  <p class="muted">Every case, every exhibit, every handover — tracked from seizure to court.
+  {% if user %}You are signed in as <b>{{ ROLE_LABELS.get(user.role, user.role) }}</b>.{% else %} Log in with a demo account to work the lab.{% endif %}</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat"><strong>{{ totals.total_cases }}</strong><span>Total cases</span></div>
+  <div class="stat"><strong>{{ totals.open_cases }}</strong><span>Open cases</span></div>
+  <div class="stat"><strong>{{ totals.total_evidence }}</strong><span>Evidence items</span></div>
+  <div class="stat"><strong>{{ totals.pending_analysis }}</strong><span>Analysis pending</span></div>
+  <div class="stat"><strong>{{ totals.custody_entries }}</strong><span>Custody entries</span></div>
+  <div class="stat"><strong>{{ totals.failed_checks }}</strong><span>Failed hash checks</span></div>
+</div>
+
+{% if user and user.role == 'student' %}
+<div class="notice"><b>Trainee view:</b> you can browse cases, evidence and timelines and add notes, but creating or editing records is reserved for investigators and analysts. Ask your lead investigator for an assignment.</div>
+{% endif %}
+{% if user and user.role == 'forensic-analyst' and my_queue %}
+<div class="panel"><h2>🧪 Your lab queue ({{ my_queue|length }})</h2>
+  <div class="table-wrap"><table><tr><th>Request</th><th>Case</th><th>Type</th><th>Status</th><th></th></tr>
+  {% for a in my_queue %}
+  <tr><td>{{ a.description[:70] }}</td><td>{{ a.case_number }}</td><td>{{ a.analysis_type }}</td><td><span class="badge {{ a.status }}">{{ a.status }}</span></td><td><a href="{{ url_for('analysis_detail', analysis_id=a.id) }}">Open</a></td></tr>
+  {% endfor %}</table></div>
+</div>
+{% endif %}
+{% if user and my_cases_list %}
+<div class="panel"><h2>📁 My cases</h2>
+  <div class="grid">{% for case in my_cases_list %}{% include "case_card.html" %}{% endfor %}</div>
+  <p><a href="{{ url_for('my_cases') }}">View all my cases →</a></p>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="panel"><h2>Cases by status</h2>{{ status_chart|safe }}</div>
+  <div class="panel"><h2>Cases by type</h2>{{ type_chart|safe }}</div>
+</div>
+<div class="grid-2">
+  <div class="panel"><h2>Evidence by type</h2>{{ evidence_chart|safe }}</div>
+  <div class="panel"><h2>Cases opened per month</h2>{{ monthly_chart|safe }}</div>
+</div>
+
+<div class="panel"><h2>Analyst workload — open cases per lead</h2>
+  {% if workload %}
+  <table><tr><th>Lead investigator</th><th>Open cases</th></tr>
+  {% for w in workload %}<tr><td>{{ w.label }}</td><td><b>{{ w.n }}</b></td></tr>{% endfor %}</table>
+  {% else %}<p class="muted">No open cases.</p>{% endif %}
+</div>
+
+<div class="grid-2">
+  <div class="panel"><h2>Latest cases</h2>
+    {% if recent_cases %}
+    <div class="grid">{% for case in recent_cases %}{% include "case_card.html" %}{% endfor %}</div>
+    {% else %}<p class="muted">No cases yet.</p>{% endif %}
+    <div class="actions">
+      <a class="btn" href="{{ url_for('cases') }}">All cases</a>
+      {% if user and user.role != 'student' %}<a class="btn btn-secondary" href="{{ url_for('case_new') }}">+ New case</a>{% endif %}
+    </div>
+  </div>
+  <div class="panel"><h2>Analysis needing attention</h2>
+    {% if pending_analysis %}
+    <table><tr><th>Case</th><th>Type</th><th>Status</th></tr>
+    {% for a in pending_analysis %}<tr><td><a href="{{ url_for('analysis_detail', analysis_id=a.id) }}">{{ a.case_number }}</a></td><td>{{ a.analysis_type }}</td><td><span class="badge {{ a.status }}">{{ a.status }}</span></td></tr>{% endfor %}</table>
+    {% else %}<p class="muted">Nothing waiting in the lab.</p>{% endif %}
+    <h2 style="margin-top:20px">Latest custody activity</h2>
+    {% if recent_custody %}
+    <ul class="timeline">
+      {% for e in recent_custody %}
+      <li><span class="t-kind">{{ e.action }} — {{ e.evidence_id }}</span> <span class="t-time">{{ e.logged_at }}</span><br><span class="muted">{{ e.handler }} · {{ e.note or '' }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No custody entries yet.</p>{% endif %}
+  </div>
+</div>
+
+{% if user and user.is_admin and recent_activity %}
+<div class="panel"><h2>Recent activity (audit)</h2>
+  <table><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr>
+  {% for a in recent_activity %}<tr><td>{{ a.created_at }}</td><td>{{ a.user_name }}</td><td>{{ a.action }}</td><td>{{ a.detail or '' }}</td></tr>{% endfor %}</table>
+  <p><a href="{{ url_for('audit_log_view') }}">Open full audit log →</a></p>
+</div>
+{% endif %}
+{% endblock %}

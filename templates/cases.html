@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Cases — FORENSIX{% endblock %}
+{% block content %}
+<h1>All cases</h1>
+<form method="get" class="filters">
+  <label>Search<input type="text" name="q" value="{{ filters.q }}" placeholder="Case no., title, lead…"></label>
+  <label>Type<select name="type">
+    <option value="">All types</option>
+    {% for t in case_types %}<option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t.replace('-', ' ') | title }}</option>{% endfor %}
+  </select></label>
+  <label>Status<select name="status">
+    <option value="">All statuses</option>
+    {% for s in case_statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s.replace('-', ' ') | title }}</option>{% endfor %}
+  </select></label>
+  <label>Sort<select name="sort">
+    <option value="opened_date DESC" {% if sort == 'opened_date DESC' %}selected{% endif %}>Newest first</option>
+    <option value="opened_date ASC" {% if sort == 'opened_date ASC' %}selected{% endif %}>Oldest first</option>
+    <option value="title ASC" {% if sort == 'title ASC' %}selected{% endif %}>Title A–Z</option>
+    <option value="title DESC" {% if sort == 'title DESC' %}selected{% endif %}>Title Z–A</option>
+    <option value="status ASC" {% if sort == 'status ASC' %}selected{% endif %}>Status</option>
+  </select></label>
+  <button class="btn" type="submit">Filter</button>
+  {% if filters.q or filters.type or filters.status %}<a href="{{ url_for('cases') }}" class="btn btn-outline">Clear</a>{% endif %}
+</form>
+<p class="muted">{{ total }} case{{ 's' if total != 1 else '' }} · page {{ page }} of {{ pages }}</p>
+{% if cases %}
+  <div class="grid">{% for case in cases %}{% include "case_card.html" %}{% endfor %}</div>
+  <div class="pagination">
+    {% if page > 1 %}<a href="{{ url_for('cases', q=filters.q, type=filters.type, status=filters.status, sort=sort, page=page-1) }}">← Prev</a>{% endif %}
+    <span class="current">Page {{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('cases', q=filters.q, type=filters.type, status=filters.status, sort=sort, page=page+1) }}">Next →</a>{% endif %}
+  </div>
+{% else %}
+  <div class="empty">No cases match those filters.</div>
+{% endif %}
+{% if user and user.role != 'student' %}<p><a class="btn" href="{{ url_for('case_new') }}">+ Open a New Case</a></p>{% endif %}
+{% endblock %}
